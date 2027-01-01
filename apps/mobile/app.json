@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Findit",
+    "slug": "findit",
+    "scheme": "findit",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F5F6F8",
+    "ios": { "bundleIdentifier": "app.findit.mobile", "supportsTablet": true },
+    "android": {
+      "package": "app.findit.mobile",
+      "versionCode": 1,
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#1D3FDB",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": ["android.permission.INTERNET"],
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"]
+    },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-router",
+      "expo-web-browser",
+      "expo-font",
+      "expo-image",
+      ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 120, "backgroundColor": "#F5F6F8", "dark": { "image": "./assets/splash.png", "backgroundColor": "#0E1117" } }],
+      ["expo-speech-recognition", {
+        "microphonePermission": "Findit utilise le micro uniquement pendant que vous dictez une recherche.",
+        "speechRecognitionPermission": "Findit transforme votre voix en texte pour lancer la recherche."
+      }]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}

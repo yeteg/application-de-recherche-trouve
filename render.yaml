@@ -1,0 +1,24 @@
+# Mise en ligne du serveur chez Render : « New » puis « Blueprint », et choisir ce dépôt.
+# Les clés se saisissent dans Render, jamais dans ce fichier.
+databases:
+  - name: findit-db
+    region: frankfurt
+    plan: free
+services:
+  - type: web
+    name: findit-server
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --workspace @findit/server --workspace @findit/core --include-workspace-root
+    startCommand: npm start -w @findit/server
+    healthCheckPath: /v1/status
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: DATABASE_URL, fromDatabase: { name: findit-db, property: connectionString } }
+      - { key: TRUST_PROXY_HOPS, value: "1" }
+      - { key: SERVER_COUNTRY, value: Allemagne }
+      - { key: BRAVE_API_KEY, sync: false }
+      - { key: YOUTUBE_API_KEY, sync: false }
+      - { key: WEB_RISK_API_KEY, sync: false }
+      - { key: ANTHROPIC_API_KEY, sync: false }
