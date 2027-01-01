@@ -16,8 +16,8 @@ export const SAFETY: Record<Safety['level'], { label: string; tone: Tone; icon: 
   unavailable: { label: 'Sécurité : vérification impossible', tone: 'neutral', icon: 'help-circle' },
 };
 export const CATEGORY: Record<Exclude<Category, 'none'>, { label: string; title: string; text: string; tone: Tone; icon: IconName }> = {
-  match: { label: 'Conforme aux critères', title: 'Conformes aux critères', text: 'Une preuve a été trouvée sur le site pour chaque critère.', tone: 'ok', icon: 'check-circle' },
-  partial: { label: 'Partiellement conforme', title: 'Partiellement conformes', text: 'Certains critères sont limités ou sans preuve.', tone: 'warn', icon: 'minus-circle' },
+  match: { label: 'Conforme aux critères', title: 'Conformes', text: 'Une preuve a été trouvée sur le site pour chaque critère.', tone: 'ok', icon: 'check-circle' },
+  partial: { label: 'Partiellement conforme', title: 'Partiels', text: 'Certains critères sont limités ou sans preuve.', tone: 'warn', icon: 'minus-circle' },
   unverified: { label: 'Non vérifié', title: 'Non vérifiés', text: 'Aucune preuve trouvée, ni pour ni contre.', tone: 'neutral', icon: 'help-circle' },
   excluded: { label: 'Ne respecte pas vos critères', title: 'Écartés', text: 'Au moins un critère obligatoire n\'est pas respecté.', tone: 'bad', icon: 'x-circle' },
 };

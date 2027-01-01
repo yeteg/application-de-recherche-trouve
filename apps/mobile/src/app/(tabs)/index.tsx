@@ -1,75 +1,79 @@
-import { fold } from '@findit/core';
-import { Image } from 'expo-image';
+import { detectMode, fold } from '@findit/core';
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
+import { Logo } from '../../components/Logo';
 import { Screen } from '../../components/Screen';
 import { SearchBox, searchHref } from '../../components/SearchBox';
-import { Card, Icon, Row, Txt } from '../../components/ui';
+import { Card, Icon, Row, TopTabs, Txt, type IconName } from '../../components/ui';
 import { useStore } from '../../store';
 import { useTheme } from '../../theme';
 
-const IDEAS = [
-  'Un site gratuit pour créer un CV sans inscription',
-  'Un outil gratuit pour modifier un PDF sans téléchargement',
-  'Un site pour apprendre l\'anglais sans payer',
-  'Une vidéo où un homme conduit une Ferrari rouge sur un circuit',
-  'Un site pour acheter des places de concert',
-  'Un logiciel de montage vidéo gratuit en français',
-  'Un site pour retoucher une photo sans inscription',
-  'Un convertisseur de fichiers gratuit sans inscription',
-  'Un site pour apprendre à coder gratuitement en français',
-  'Une vidéo qui explique comment changer une roue de vélo',
+const IDEAS: { title: string; icon: IconName; items: string[] }[] = [
+  { title: 'Études et travail', icon: 'book-open', items: ['Un site gratuit pour créer un CV sans inscription', 'Un site pour apprendre l\'anglais sans payer', 'Un site pour apprendre à coder gratuitement en français'] },
+  { title: 'Documents', icon: 'file-text', items: ['Un outil gratuit pour modifier un PDF sans téléchargement', 'Un convertisseur de fichiers gratuit sans inscription'] },
+  { title: 'Photo et vidéo', icon: 'image', items: ['Un site pour retoucher une photo sans inscription', 'Un logiciel de montage vidéo gratuit en français'] },
+  { title: 'Sorties', icon: 'map-pin', items: ['Un site pour acheter des places de concert'] },
+  { title: 'Retrouver une vidéo', icon: 'film', items: ['Une vidéo où un homme conduit une Ferrari rouge sur un circuit', 'Une vidéo qui explique comment changer une roue de vélo'] },
 ];
+const ALL_IDEAS = IDEAS.flatMap((g) => g.items);
+type Tab = 'web' | 'video' | 'ideas';
+const TABS: { id: Tab; label: string }[] = [{ id: 'web', label: 'Sites' }, { id: 'video', label: 'Vidéos' }, { id: 'ideas', label: 'Idées' }];
 
 export default function Home() {
   const { c } = useTheme();
   const router = useRouter();
   const { history } = useStore();
+  const [tab, setTab] = useState<Tab>('web');
   const [text, setText] = useState('');
 
   const typed = fold(text.trim());
   const matches = useMemo(() => {
     if (typed.length < 2) return [];
     const words = typed.split(' ');
-    const past = history.map((h) => h.query);
-    return [...new Set([...past, ...IDEAS])].filter((s) => fold(s) !== typed && words.every((w) => fold(s).includes(w))).slice(0, 5);
-  }, [typed, history]);
-  const fill = (s: string) => setText(s);
+    return [...new Set([...history.map((h) => h.query), ...ALL_IDEAS])]
+      .filter((s) => (detectMode(s) === 'video') === (tab === 'video') && fold(s) !== typed && words.every((w) => fold(s).includes(w))).slice(0, 4);
+  }, [typed, history, tab]);
+  const recent = history.filter((h) => (h.mode === 'video') === (tab === 'video')).slice(0, 4);
+  const pick = (idea: string) => {
+    setText(idea);
+    setTab(detectMode(idea) === 'video' ? 'video' : 'web');
+  };
 
   return (
     <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
-        <Image source={require('../../../assets/logo.png')} style={{ width: 30, height: 30 }} tintColor={c.accent} accessible={false} />
-        <Txt v="title" style={{ fontSize: 21 }}>Findit</Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Logo size={28} />
+        <Txt v="title">Findit</Txt>
       </View>
-      <Txt v="hero" style={{ marginTop: 10 }}>Que cherchez-vous ?</Txt>
-      <SearchBox text={text} onChange={setText} />
+      <TopTabs tabs={TABS} value={tab} onChange={setTab} />
 
-      {matches.length > 0 ? (
-        <Section title="Suggestions">
-          {matches.map((s, i) => <Row key={s} icon="arrow-up-left" label={s} onPress={() => fill(s)} last={i === matches.length - 1} />)}
+      {tab === 'ideas' ? IDEAS.map((g) => (
+        <Section key={g.title} title={g.title} icon={g.icon}>
+          {g.items.map((s, i) => <Row key={s} label={s} onPress={() => pick(s)} last={i === g.items.length - 1} right={<Icon name="arrow-up-right" color={c.accent} />} />)}
         </Section>
-      ) : (
+      )) : (
         <>
-          {history.length > 0 && (
-            <Section title="Relancer">
-              {history.slice(0, 3).map((h, i, all) => (
-                <Row key={h.at} icon="clock" label={h.query} onPress={() => router.push(searchHref(h))} last={i === all.length - 1} right={<Icon name="chevron-right" color={c.muted} />} />
-              ))}
-            </Section>
-          )}
-          <Section title="Quelques idées">
-            {IDEAS.slice(0, history.length ? 3 : 5).map((s, i, all) => <Row key={s} label={s} onPress={() => fill(s)} last={i === all.length - 1} right={<Icon name="arrow-up-left" color={c.muted} />} />)}
-          </Section>
+          <Txt v="hero" style={{ marginTop: 10, marginBottom: 4 }}>{tab === 'video' ? 'Retrouvez une vidéo oubliée' : 'Que cherchez-vous ?'}</Txt>
+          <SearchBox key={tab} video={tab === 'video'} text={text} onChange={setText} />
+          {matches.length > 0 ? (
+            <Section title="Suggestions">{matches.map((s, i) => <Row key={s} icon="arrow-up-left" label={s} onPress={() => pick(s)} last={i === matches.length - 1} />)}</Section>
+          ) : recent.length > 0 ? (
+            <Section title="Relancer">{recent.map((h, i) => <Row key={h.at} icon="clock" label={h.query} onPress={() => router.push(searchHref(h))} last={i === recent.length - 1} right={<Icon name="chevron-right" color={c.muted} />} />)}</Section>
+          ) : tab === 'video' ? (
+            <Txt muted>Un lieu, une couleur, un mot du titre ou le nom approximatif de la chaîne : chaque détail aide.</Txt>
+          ) : null}
         </>
       )}
     </Screen>
   );
 }
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <View style={{ gap: 10, marginTop: 6 }}>
-    <Txt v="heading">{title}</Txt>
-    <Card>{children}</Card>
-  </View>
-);
+function Section({ title, icon, children }: { title: string; icon?: IconName; children: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ gap: 10, marginTop: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>{icon && <Icon name={icon} size={18} color={c.accent} />}<Txt v="heading">{title}</Txt></View>
+      <Card>{children}</Card>
+    </View>
+  );
+}

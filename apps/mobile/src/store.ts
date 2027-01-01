@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isSensitive, type CriterionId, type Mode, type Result } from '@findit/core';
 import { randomUUID } from 'expo-crypto';
 import { useSyncExternalStore } from 'react';
+import type { Accent } from './theme';
 
 /** Tout ce que l'application garde. Ces données restent sur le téléphone. */
 export interface HistoryEntry {
@@ -16,6 +17,7 @@ export interface Favorite {
 }
 export interface Settings {
   theme: 'system' | 'light' | 'dark';
+  accent: Accent;
   saveHistory: boolean;
   skipSensitive: boolean;
   /** Adresse saisie par l'utilisateur. Vide : celle fournie à la fabrication de l'application. */
@@ -32,7 +34,7 @@ export const HISTORY_LIMIT = 50;
 const KEY = 'findit.v1';
 const fresh = (): State => ({
   ready: true, deviceId: randomUUID(), history: [], favorites: [],
-  settings: { theme: 'system', saveHistory: true, skipSensitive: true, serverUrl: '' },
+  settings: { theme: 'dark', accent: 'blue', saveHistory: true, skipSensitive: true, serverUrl: '' },
 });
 
 let state: State = { ...fresh(), ready: false };
@@ -54,7 +56,10 @@ export async function loadStore() {
     const raw = await AsyncStorage.getItem(KEY);
     if (raw) {
       const saved = JSON.parse(raw) as Partial<State>;
-      set({ ...base, ...saved, ready: true, settings: { ...base.settings, ...saved.settings } });
+      const settings = { ...base.settings, ...saved.settings };
+      // Version 1.0 : thème jamais choisi, on passe au nouveau thème sombre.
+      if (!saved.settings?.accent && settings.theme === 'system') settings.theme = 'dark';
+      set({ ...base, ...saved, ready: true, settings });
       return;
     }
   } catch { /* données illisibles : on repart de zéro */ }

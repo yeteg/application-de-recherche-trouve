@@ -1,4 +1,4 @@
-import { CRITERIA, CRITERION_LABEL, externalSearchLinks, parseQuery, type Category, type CriterionId, type Mode, type SearchResponse, type WebResult } from '@findit/core';
+import { CRITERIA, CRITERION_LABEL, externalSearchLinks, parseQuery, type Category, type CriterionId, type Mode, type Result, type SearchResponse, type WebResult } from '@findit/core';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -6,13 +6,14 @@ import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withTim
 import { ApiFailure } from '../api';
 import { CATEGORY, ResultCard } from '../components/results';
 import { Screen } from '../components/Screen';
-import { Button, Card, Empty, Icon, Notice, Row, toneColors, Txt } from '../components/ui';
+import { Button, Card, Empty, Icon, Notice, Row, TopTabs, Txt } from '../components/ui';
 import { openUrl } from '../links';
 import { cached, runSearch } from '../session';
 import { actions } from '../store';
 import { useTheme } from '../theme';
 
 const one = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v);
+type TabId = Exclude<Category, 'none'> | 'all' | 'risky';
 const ORDER: Exclude<Category, 'none'>[] = ['match', 'partial', 'unverified', 'excluded'];
 
 export default function Results() {
@@ -68,8 +69,7 @@ export default function Results() {
 
 function Found({ data }: { data: SearchResponse }) {
   const { results, parsed, warnings, quota } = data;
-  const [showExcluded, setShowExcluded] = useState(false);
-  const { c } = useTheme();
+  const [picked, setPicked] = useState<TabId>();
   const notes = warnings.map((w) => <Notice key={w} tone="warn" icon="info">{w}</Notice>);
   if (!results.length) {
     return (
@@ -85,38 +85,18 @@ function Found({ data }: { data: SearchResponse }) {
   const safe = results.filter((r) => r.safety.level !== 'high');
   const web = safe.filter((r): r is WebResult => r.kind === 'web');
   const grouped = parsed.mode === 'web' && parsed.required.length > 0;
+  const tabs: { id: TabId; label: string; text?: string; list: Result[] }[] = [
+    ...(grouped ? ORDER.map((id) => ({ id, label: CATEGORY[id].title, text: CATEGORY[id].text, list: web.filter((r) => r.category === id) as Result[] })) : [{ id: 'all' as const, label: 'Résultats', list: safe }]),
+    { id: 'risky' as const, label: 'Dangereux', text: 'Signalés par un service de sécurité. Findit déconseille de les ouvrir.', list: risky },
+  ].filter((t) => t.list.length > 0);
+  const current = tabs.find((t) => t.id === picked) ?? tabs[0]!;
   return (
     <Animated.View entering={FadeIn.duration(220)} style={{ gap: 16 }}>
       {notes}
-      {!grouped && safe.map((r) => <ResultCard key={r.id} r={r} />)}
       {grouped && !web.some((r) => r.category === 'match') && <Notice tone="neutral" icon="info" title="Aucun site entièrement conforme">Aucun site n'apporte la preuve de tous vos critères. Voici les plus proches.</Notice>}
-      {grouped && ORDER.map((cat) => {
-        const list = web.filter((r) => r.category === cat);
-        if (!list.length) return null;
-        const info = CATEGORY[cat];
-        const hidden = cat === 'excluded' && !showExcluded;
-        return (
-          <View key={cat} style={{ gap: 12, marginTop: 4 }}>
-            <View style={{ gap: 2 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Icon name={info.icon} color={toneColors(c, info.tone)[0]} />
-                <Txt v="heading">{info.title} ({list.length})</Txt>
-              </View>
-              <Txt v="small" muted>{info.text}</Txt>
-            </View>
-            {hidden ? <Button kind="secondary" label="Voir pourquoi" onPress={() => setShowExcluded(true)} /> : list.map((r) => <ResultCard key={r.id} r={r} />)}
-          </View>
-        );
-      })}
-      {risky.length > 0 && (
-        <View style={{ gap: 12, marginTop: 4 }}>
-          <View style={{ gap: 2 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="alert-octagon" color={c.bad} /><Txt v="heading">Signalés comme dangereux ({risky.length})</Txt></View>
-            <Txt v="small" muted>Findit déconseille de les ouvrir.</Txt>
-          </View>
-          {risky.map((r) => <ResultCard key={r.id} r={r} />)}
-        </View>
-      )}
+      {tabs.length > 1 && <TopTabs tabs={tabs.map((t) => ({ id: t.id, label: t.label, count: t.list.length }))} value={current.id} onChange={setPicked} />}
+      {current.text && <Txt v="small" muted>{current.text}</Txt>}
+      {current.list.map((r) => <ResultCard key={r.id} r={r} />)}
       <External parsed={parsed} />
       <Txt v="small" muted style={{ textAlign: 'center' }}>{quota.used} recherche{quota.used > 1 ? 's' : ''} sur {quota.limit} aujourd'hui</Txt>
     </Animated.View>

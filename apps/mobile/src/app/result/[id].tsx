@@ -31,7 +31,7 @@ function Loaded({ r }: { r: Result }) {
       {risky && <Notice tone="bad" icon="alert-octagon" title="N'ouvrez pas ce site">Un service de sécurité le signale comme dangereux. Il peut chercher à voler vos mots de passe ou à installer un logiciel malveillant.</Notice>}
       <View style={{ gap: 10 }}>
         <Txt v="title">{r.title}</Txt>
-        {r.kind === 'web' && r.category !== 'none' && <Tag {...CATEGORY[r.category]} />}
+        {r.kind === 'web' && r.category !== 'none' && !risky && <Tag {...CATEGORY[r.category]} />}
         {r.description ? <Txt>{r.description}</Txt> : null}
         <Txt v="small" muted selectable>{r.url}</Txt>
       </View>

@@ -2,7 +2,7 @@ import { CRITERIA, CRITERION_LABEL, parseQuery, type CriterionId, type Mode } fr
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { useRouter } from 'expo-router';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 import { FONT, useTheme } from '../theme';
 import { toast } from './Toast';
 import { Button, Chip, IconButton, Txt } from './ui';
@@ -21,19 +21,18 @@ function voiceAvailable() {
 }
 
 /** La grande barre de recherche. Les critères reconnus dans la phrase s'allument pendant la saisie. */
-export function SearchBox({ text, onChange }: { text: string; onChange: (t: string) => void }) {
+export function SearchBox({ text, onChange, video }: { text: string; onChange: (t: string) => void; video?: boolean }) {
   const { c, dark } = useTheme();
   const router = useRouter();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
   const [listening, setListening] = useState(false);
   // Choix faits à la main : ils priment sur ce qui est reconnu dans la phrase.
-  const [forcedMode, setForcedMode] = useState<Mode>();
   const [forced, setForced] = useState<Partial<Record<CriterionId, boolean>>>({});
   const voice = useMemo(voiceAvailable, []);
 
   const parsed = useMemo(() => parseQuery(text || ' '), [text]);
-  const mode = forcedMode ?? parsed.mode;
+  const mode: Mode = video ? 'video' : parsed.mode;
   const active = CRITERIA.filter((id) => forced[id] ?? parsed.required.includes(id));
 
   useSpeechRecognitionEvent('result', (e) => onChange((e.results[0]?.transcript ?? '').slice(0, MAX_QUERY)));
@@ -64,7 +63,7 @@ export function SearchBox({ text, onChange }: { text: string; onChange: (t: stri
     }
     if (listening) ExpoSpeechRecognitionModule.abort();
     input.current?.blur();
-    router.push(searchHref({ query, mode: forcedMode, criteria: Object.keys(forced).length ? active : undefined }));
+    router.push(searchHref({ query, mode: video ? 'video' : undefined, criteria: Object.keys(forced).length ? active : undefined }));
   };
 
   return (
@@ -80,19 +79,20 @@ export function SearchBox({ text, onChange }: { text: string; onChange: (t: stri
           {voice && <IconButton name="mic" label={listening ? 'Arrêter la dictée' : 'Dicter la recherche'} onPress={dictate} color={listening ? c.onAccent : c.muted} style={listening && { backgroundColor: c.accent }} />}
           {text ? <IconButton name="x" label="Effacer le texte" onPress={() => { onChange(''); input.current?.focus(); }} /> : null}
           {listening && <Txt v="small" color={c.accent}>Je vous écoute</Txt>}
-          <View style={{ flex: 1 }} />
-          <Button label="Chercher" icon="search" onPress={submit} />
         </View>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginHorizontal: -18 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18 }}>
-        <Chip label="Une vidéo" icon="film" selected={mode === 'video'} onPress={() => setForcedMode(mode === 'video' ? 'web' : 'video')} />
-        {mode === 'web' && CRITERIA.map((id) => <Chip key={id} label={CRITERION_LABEL[id]} selected={active.includes(id)} onPress={() => setForced({ ...forced, [id]: !active.includes(id) })} />)}
-      </ScrollView>
+      <Button label={video ? 'Retrouver la vidéo' : 'Chercher'} icon="search" onPress={submit} style={{ minHeight: 56, borderRadius: 18 }} />
+      {mode === 'web' && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {CRITERIA.map((id) => <Chip key={id} label={CRITERION_LABEL[id]} selected={active.includes(id)} onPress={() => setForced({ ...forced, [id]: !active.includes(id) })} />)}
+        </View>
+      )}
+      {!video && mode === 'video' && <Txt v="small" color={c.accent}>Findit va chercher une vidéo.</Txt>}
     </View>
   );
 }
 const styles = StyleSheet.create({
   box: { borderWidth: 1.5, borderRadius: 22, padding: 8 },
-  input: { fontFamily: FONT.regular, fontSize: 18, lineHeight: 25, minHeight: 92, maxHeight: 180, paddingHorizontal: 12, paddingTop: 12, textAlignVertical: 'top', outlineWidth: 0 },
+  input: { fontFamily: FONT.regular, fontSize: 19, lineHeight: 27, minHeight: 104, maxHeight: 180, paddingHorizontal: 12, paddingTop: 12, textAlignVertical: 'top', outlineWidth: 0 },
   tools: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 });

@@ -6,7 +6,7 @@ import { FONT, useTheme, type Palette } from '../theme';
 
 export type IconName = ComponentProps<typeof Feather>['name'];
 const TYPE = {
-  hero: { fontFamily: FONT.bold, fontSize: 32, lineHeight: 37, letterSpacing: -0.8 },
+  hero: { fontFamily: FONT.bold, fontSize: 38, lineHeight: 42, letterSpacing: -1.2 },
   title: { fontFamily: FONT.bold, fontSize: 22, lineHeight: 28, letterSpacing: -0.4 },
   heading: { fontFamily: FONT.bold, fontSize: 17, lineHeight: 23, letterSpacing: -0.15 },
   body: { fontFamily: FONT.regular, fontSize: 16, lineHeight: 23 },
@@ -54,6 +54,24 @@ export function Chip({ label, selected, onPress, icon }: { label: string; select
       {(icon || selected) && <Icon name={icon ?? 'check'} size={15} color={selected ? c.accent : c.muted} />}
       <Txt v="label" color={selected ? c.accent : c.ink}>{label}</Txt>
     </Pressable>
+  );
+}
+
+/** Onglets en haut d'un écran. Ils défilent s'ils ne tiennent pas en largeur. */
+export function TopTabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: string; count?: number }[]; value: T; onChange: (id: T) => void }) {
+  const { c } = useTheme();
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -18, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 18, gap: 22 }} role="tablist">
+      {tabs.map((t) => {
+        const on = t.id === value;
+        return (
+          <Pressable key={t.id} role="tab" aria-selected={on} onPress={() => onChange(t.id)} style={[styles.tab, { borderBottomColor: on ? c.accent : 'transparent' }]}>
+            <Txt v="heading" color={on ? c.ink : c.muted}>{t.label}</Txt>
+            {t.count !== undefined && <Txt v="label" color={on ? c.accent : c.muted}>{t.count}</Txt>}
+          </Pressable>
+        );
+      })}
+    </ScrollView>
   );
 }
 
@@ -140,6 +158,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
 }
 
 const styles = StyleSheet.create({
+  tab: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 7, borderBottomWidth: 3 },
   button: { minHeight: 48, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 },
   iconButton: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   chip: { minHeight: 42, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 7 },

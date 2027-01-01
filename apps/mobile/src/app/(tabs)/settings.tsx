@@ -2,20 +2,20 @@ import type { ServerStatus } from '@findit/core';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { api, ApiFailure, normalizeServerUrl, serverUrl } from '../../api';
 import { Screen } from '../../components/Screen';
 import { toast } from '../../components/Toast';
 import { Button, Card, Chip, Icon, Notice, Row, Sheet, Txt } from '../../components/ui';
 import { clearSession } from '../../session';
 import { actions, useStore, type Settings } from '../../store';
-import { FONT, useTheme } from '../../theme';
+import { ACCENTS, FONT, useTheme, type Accent } from '../../theme';
 
-const THEMES: [Settings['theme'], string][] = [['system', 'Comme le téléphone'], ['light', 'Clair'], ['dark', 'Sombre']];
+const THEMES: [Settings['theme'], string][] = [['dark', 'Sombre'], ['light', 'Clair'], ['system', 'Comme le téléphone']];
 const SERVICES: [keyof ServerStatus, string][] = [['webSearch', 'Recherche sur le Web'], ['videoConfirm', 'Confirmation des vidéos'], ['ai', 'Analyse avancée'], ['reputation', 'Réputation des sites']];
 
 export default function SettingsScreen() {
-  const { c } = useTheme();
+  const { c, dark } = useTheme();
   const router = useRouter();
   const { settings } = useStore();
   const [sheet, setSheet] = useState<'erase' | 'server'>();
@@ -43,6 +43,18 @@ export default function SettingsScreen() {
 
       <Group title="Apparence">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{THEMES.map(([id, label]) => <Chip key={id} label={label} selected={settings.theme === id} onPress={() => actions.settings({ theme: id })} />)}</View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }} role="radiogroup" aria-label="Couleur principale">
+          {(Object.keys(ACCENTS) as Accent[]).map((id) => {
+            const on = settings.accent === id;
+            const [fill, mark] = ACCENTS[id][dark ? 'dark' : 'light'];
+            return (
+              <Pressable key={id} role="radio" aria-checked={on} aria-label={ACCENTS[id].label} onPress={() => actions.settings({ accent: id })} style={styles.swatchWrap}>
+                <View style={[styles.swatchRing, { borderColor: on ? fill : 'transparent' }]}><View style={[styles.swatch, { backgroundColor: fill }]}>{on && <Icon name="check" size={18} color={mark} />}</View></View>
+                <Txt v="small" muted={!on}>{ACCENTS[id].label}</Txt>
+              </Pressable>
+            );
+          })}
+        </View>
       </Group>
 
       <Group title="Confidentialité">
@@ -108,4 +120,9 @@ function ServerSheet({ onClose }: { onClose: () => void }) {
   );
 }
 const Group = ({ title, children }: { title: string; children: React.ReactNode }) => <View style={{ gap: 10 }}><Txt v="heading">{title}</Txt>{children}</View>;
-const styles = StyleSheet.create({ input: { minHeight: 50, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, fontFamily: FONT.regular, fontSize: 16, outlineWidth: 0 } });
+const styles = StyleSheet.create({
+  swatchWrap: { alignItems: 'center', gap: 4, minWidth: 60, paddingVertical: 4 },
+  swatchRing: { borderWidth: 2, borderRadius: 16, padding: 3 },
+  swatch: { width: 40, height: 40, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  input: { minHeight: 50, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, fontFamily: FONT.regular, fontSize: 16, outlineWidth: 0 },
+});
