@@ -1,9 +1,8 @@
 # Mise en ligne du serveur chez Render : « New » puis « Blueprint », et choisir ce dépôt.
 # Les clés se saisissent dans Render, jamais dans ce fichier.
-databases:
-  - name: findit-db
-    region: frankfurt
-    plan: free
+# Pas de base pour l'instant : la base gratuite de Render est coupée au bout de 30 jours.
+# Sans DATABASE_URL, les compteurs et les signalements sont perdus à chaque redémarrage :
+# le vrai plafond de dépense est donc la limite mensuelle à régler chez Brave.
 services:
   - type: web
     name: findit-server
@@ -15,9 +14,11 @@ services:
     healthCheckPath: /v1/status
     envVars:
       - { key: NODE_VERSION, value: "22" }
-      - { key: DATABASE_URL, fromDatabase: { name: findit-db, property: connectionString } }
       - { key: TRUST_PROXY_HOPS, value: "1" }
       - { key: SERVER_COUNTRY, value: Allemagne }
+      # Environ 330 recherches par mois tiennent dans le crédit offert par Brave : 10 par jour pour ne rien payer.
+      - { key: GLOBAL_DAILY_SEARCHES, value: "10" }
+      - { key: FREE_DAILY_SEARCHES, value: "10" }
       - { key: BRAVE_API_KEY, sync: false }
       - { key: YOUTUBE_API_KEY, sync: false }
       - { key: WEB_RISK_API_KEY, sync: false }
