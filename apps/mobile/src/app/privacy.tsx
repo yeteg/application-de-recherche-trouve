@@ -6,6 +6,7 @@ const PARTS: [string, string[]][] = [
   ['Ce qui reste sur ce téléphone', ['Votre historique, vos favoris et vos réglages. Findit ne les envoie nulle part. Ils ne sont pas inclus dans les sauvegardes du téléphone.']],
   ['Ce qui part quand vous cherchez', [
     'Le texte de votre recherche est envoyé au serveur Findit, qui le transmet à un moteur de recherche (Brave Search) et, si l\'analyse avancée est active, à un service d\'intelligence artificielle (Claude, d\'Anthropic). Aucun d\'eux ne reçoit l\'identifiant de votre installation ni votre adresse IP de la part de Findit. Anthropic peut conserver ces textes jusqu\'à 30 jours pour des raisons de sécurité.',
+    'Quand vous posez une question, son sujet est aussi envoyé directement à Wikipédia pour afficher une réponse. Wikipédia voit alors votre adresse IP, comme lors de toute visite. Les sites du guide, eux, sont choisis sur votre téléphone, sans rien envoyer.',
     'Pour la sécurité, l\'adresse des sites trouvés peut être vérifiée auprès de Google Web Risk et d\'URLhaus. Pour les vidéos, Findit interroge YouTube.',
     'Les logos et les miniatures sont chargés directement chez ceux qui les hébergent. Ceux-ci voient alors votre adresse IP, comme lors de toute visite d\'un site.',
   ]],

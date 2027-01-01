@@ -54,3 +54,9 @@ Pour remplacer Brave, implémentez `SearchProvider` (`providers/types.ts`) et ch
 - **Premium** : la table des abonnements et les limites par formule existent, mais rien ne peut accorder Premium. Il reste à brancher Google Play Billing dans l'application et la vérification des achats côté serveur (`/v1/billing/google-play` répond 501).
 - Comparaison, filtres avancés et historique étendu.
 - Vérifier, avant commercialisation, les conditions de Brave (conservation des résultats) et d'URLhaus (usage commercial).
+
+## Sans serveur
+
+- `packages/core/src/guide.ts` : petit guide de vrais sites par sujet, avec une réponse courte. Repères relevés dans des sources publiques le 1er janvier 2027, à relire régulièrement ; ce ne sont pas des vérifications.
+- `packages/core/src/encyclopedia.ts` : réponse tirée de l'API publique de Wikipédia, appelée depuis le téléphone.
+- Les liens s'ouvrent dans Chrome s'il est installé, sinon dans le navigateur par défaut (`apps/mobile/src/links.ts`).

@@ -1,9 +1,10 @@
-import { CRITERIA, CRITERION_LABEL, externalSearchLinks, parseQuery, type Category, type CriterionId, type Mode, type Result, type SearchResponse, type WebResult } from '@findit/core';
+import { CRITERIA, CRITERION_LABEL, externalSearchLinks, findGuide, firstResultLink, parseQuery, type Category, type CriterionId, type Mode, type Result, type SearchResponse, type WebResult } from '@findit/core';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { ApiFailure } from '../api';
+import { EncyclopediaAnswer, GuideAnswer, GuideSites } from '../components/Answer';
 import { CATEGORY, ResultCard } from '../components/results';
 import { Screen } from '../components/Screen';
 import { Button, Card, Empty, Icon, Notice, Row, TopTabs, Txt } from '../components/ui';
@@ -52,6 +53,7 @@ export default function Results() {
   }, [req, run, local.mode]);
 
   const parsed = data?.parsed ?? local;
+  const guide = findGuide(local);
   return (
     <Screen back title={parsed.mode === 'video' ? 'Vidéos' : 'Résultats'}>
       <View style={{ gap: 6 }}>
@@ -59,6 +61,7 @@ export default function Results() {
         {parsed.required.length > 0 && <Txt v="small" muted>Obligatoire : {parsed.required.map((x) => CRITERION_LABEL[x].toLowerCase()).join(', ')}</Txt>}
         {parsed.optional.length > 0 && <Txt v="small" muted>Si possible : {parsed.optional.map((x) => CRITERION_LABEL[x].toLowerCase()).join(', ')}</Txt>}
       </View>
+      {req.query && !(guide && !data) ? <EncyclopediaAnswer parsed={local} /> : null}
       {!req.query ? <Empty icon="search" title="Recherche vide" text="Décrivez ce que vous cherchez." action={<Button label="Revenir à la recherche" onPress={() => router.replace('/')} />} />
         : error ? <Failure error={error} retry={run} parsed={local} />
         : data ? <Found data={data} />
@@ -110,7 +113,7 @@ function External({ parsed, primary }: { parsed: SearchResponse['parsed']; prima
   return (
     <View style={{ gap: 10 }}>
       <View style={{ gap: 2 }}>
-        <Txt v="heading">{primary ? 'Chercher dès maintenant' : 'Chercher ailleurs'}</Txt>
+        <Txt v="heading">{primary ? 'Voir toute la liste' : 'Chercher ailleurs'}</Txt>
         <Txt v="small" muted>Findit ne vérifie pas les sites affichés par ces moteurs.</Txt>
       </View>
       <Card>{links.map((l, i) => <Row key={l.label} label={l.label} detail={primary ? parsed.queries[0] : undefined} onPress={() => openUrl(l.url)} last={i === links.length - 1} right={<Icon name="external-link" size={18} color={c.muted} />} />)}</Card>
@@ -121,10 +124,18 @@ function External({ parsed, primary }: { parsed: SearchResponse['parsed']; prima
 function Failure({ error, retry, parsed }: { error: ApiFailure; retry: () => void; parsed: SearchResponse['parsed'] }) {
   const router = useRouter();
   if (error.code === 'no_server' || error.code === 'not_configured') {
+    const guide = findGuide(parsed);
     return (
       <>
-        <Notice tone="neutral" icon="info" title="Recherche vérifiée pas encore disponible">{error.message + ' En attendant, votre demande est prête à être lancée ailleurs.'}</Notice>
-        <External parsed={parsed} primary />
+        {guide && <><GuideAnswer guide={guide} /><GuideSites guide={guide} required={parsed.required} /></>}
+        {!guide && parsed.mode === 'web' && (
+          <View style={{ gap: 8 }}>
+            <Button label="Ouvrir le premier site trouvé" icon="external-link" onPress={() => openUrl(firstResultLink(parsed.queries[0]!))} style={{ minHeight: 56, borderRadius: 18 }} />
+            <Txt v="small" muted>DuckDuckGo choisit le site. Findit ne l'a pas vérifié : n'y entrez pas de mot de passe sans être sûr de l'adresse.</Txt>
+          </View>
+        )}
+        <External parsed={parsed} primary={!guide} />
+        <Notice tone="neutral" icon="info" title="Recherche vérifiée pas encore disponible">{error.message}</Notice>
       </>
     );
   }

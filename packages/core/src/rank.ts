@@ -32,3 +32,6 @@ export function externalSearchLinks(mode: 'web' | 'video', query: string): { lab
   ];
   return mode === 'video' ? video : web;
 }
+
+/** DuckDuckGo mène droit au premier résultat quand la recherche commence par « \\ ». Le site d'arrivée n'est pas vérifié. */
+export const firstResultLink = (query: string): string => `https://duckduckgo.com/?q=${encodeURIComponent(`\\${query}`)}&kl=fr-fr`;
