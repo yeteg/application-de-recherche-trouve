@@ -10,6 +10,7 @@ export function loadConfig() {
     host: str('HOST') ?? '0.0.0.0',
     databaseUrl: str('DATABASE_URL'),
     braveKey: str('BRAVE_API_KEY'),
+    tavilyKey: str('TAVILY_API_KEY'),
     youtubeKey: str('YOUTUBE_API_KEY'),
     webRiskKey: str('WEB_RISK_API_KEY'),
     urlhausKey: str('URLHAUS_AUTH_KEY'),

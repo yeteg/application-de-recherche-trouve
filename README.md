@@ -60,3 +60,9 @@ Pour remplacer Brave, implémentez `SearchProvider` (`providers/types.ts`) et ch
 - `packages/core/src/guide.ts` : petit guide de vrais sites par sujet, avec une réponse courte. Repères relevés dans des sources publiques le 1er janvier 2027, à relire régulièrement ; ce ne sont pas des vérifications.
 - `packages/core/src/encyclopedia.ts` : réponse tirée de l'API publique de Wikipédia, appelée depuis le téléphone.
 - Les liens s'ouvrent dans Chrome s'il est installé, sinon dans le navigateur par défaut (`apps/mobile/src/links.ts`).
+
+## Mettre le serveur en ligne
+
+[![Mettre en ligne chez Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/yeteg/application-de-recherche-trouve)
+
+Render demande seulement `TAVILY_API_KEY`. Collez ensuite l'adresse `https://….onrender.com` dans Findit, Réglages, Serveur Findit.

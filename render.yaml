@@ -2,7 +2,7 @@
 # Les clés se saisissent dans Render, jamais dans ce fichier.
 # Pas de base pour l'instant : la base gratuite de Render est coupée au bout de 30 jours.
 # Sans DATABASE_URL, les compteurs et les signalements sont perdus à chaque redémarrage :
-# le vrai plafond de dépense est donc la limite mensuelle à régler chez Brave.
+# sans carte bancaire enregistrée chez Tavily, rien ne peut être facturé.
 services:
   - type: web
     name: findit-server
@@ -16,10 +16,9 @@ services:
       - { key: NODE_VERSION, value: "22" }
       - { key: TRUST_PROXY_HOPS, value: "1" }
       - { key: SERVER_COUNTRY, value: Allemagne }
-      # Environ 330 recherches par mois tiennent dans le crédit offert par Brave : 10 par jour pour ne rien payer.
+      # Tavily offre 1 000 crédits par mois. Une recherche Findit en prend 3 au plus : 10 par jour pour rester dans le gratuit.
       - { key: GLOBAL_DAILY_SEARCHES, value: "10" }
       - { key: FREE_DAILY_SEARCHES, value: "10" }
-      - { key: BRAVE_API_KEY, sync: false }
-      - { key: YOUTUBE_API_KEY, sync: false }
-      - { key: WEB_RISK_API_KEY, sync: false }
-      - { key: ANTHROPIC_API_KEY, sync: false }
+      # Seule clé demandée au départ. BRAVE_API_KEY, YOUTUBE_API_KEY, WEB_RISK_API_KEY et ANTHROPIC_API_KEY
+      # peuvent être ajoutées plus tard dans « Environment ».
+      - { key: TAVILY_API_KEY, sync: false }
